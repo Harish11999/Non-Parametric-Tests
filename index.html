@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Non-Parametric Statistics for Agricultural Research</title>
+<meta name="claude:search" content="An interactive learning site on non-parametric statistics for agricultural research, with sericulture examples. It has a test library with R and Python code, a test-selection wizard, and working calculators for Mann-Whitney, Wilcoxon signed-rank, Kruskal-Wallis and Spearman. All example data are simulated. Similar to a statistics textbook companion or lab manual.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f4f7f3;--panel:#fff;--ink:#18312a;--ink-strong:#10241e;--mute:#63736d;
+  --line:#d7dfd8;--line-strong:#bac7be;--primary:#1f5a45;--primary-strong:#164736;
+  --accent:#a56a32;--accent-soft:#f2e8dc;--success:#2f7153;--code:#edf2ee;
+  --danger:#a33a34;--shadow:0 12px 32px rgba(24,49,42,.07);
+  --radius:10px;--header-h:72px;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111914;--panel:#19231d;--ink:#e5ece7;--ink-strong:#f4f7f5;--mute:#adbab3;
+  --line:#304038;--line-strong:#46584e;--primary:#82b99f;--primary-strong:#a6cdb8;
+  --accent:#d6ad78;--accent-soft:#30281f;--success:#91c7a7;--code:#101712;--danger:#ef9d96;
+  --shadow:0 14px 36px rgba(0,0,0,.22)
+}}
+:root[data-theme="dark"]{--bg:#111914;--panel:#19231d;--ink:#e5ece7;--ink-strong:#f4f7f5;--mute:#adbab3;--line:#304038;--line-strong:#46584e;--primary:#82b99f;--primary-strong:#a6cdb8;--accent:#d6ad78;--accent-soft:#30281f;--success:#91c7a7;--code:#101712;--danger:#ef9d96;--shadow:0 14px 36px rgba(0,0,0,.22)}
+html{scroll-padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px));height:100%;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,-apple-system,sans-serif;min-height:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Literata",Georgia,serif;line-height:1.2;margin:0 0 .65rem;color:var(--ink-strong);text-wrap:balance}
+h1{font-size:clamp(2.15rem,5vw,3.4rem);letter-spacing:-.035em;max-width:19ch}
+h2{font-size:clamp(1.75rem,3vw,2.35rem);letter-spacing:-.02em}
+h3{font-size:1.12rem}
+p{max-width:72ch}
+a{color:var(--primary-strong);text-underline-offset:3px}
+.skip-link{position:absolute;left:1rem;top:-100px;z-index:1000;background:var(--panel);color:var(--ink);border:2px solid var(--primary);border-radius:6px;padding:.65rem 1rem}
+.skip-link:focus{top:.75rem}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--header-h);display:flex;gap:.85rem;align-items:center;padding:.65rem clamp(1rem,3vw,2rem);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:rgba(25,35,29,.96)}}
+:root[data-theme="dark"] header{background:rgba(25,35,29,.96)}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;flex:none;border:1px solid var(--line);border-radius:9px;background:var(--primary);color:#fff;font:700 1rem "Literata",serif}
+header b{font-family:"Literata",Georgia,serif;flex:1;font-size:clamp(.92rem,2vw,1.08rem);line-height:1.25;max-width:42rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:7px;padding:.58rem 1rem;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+button:hover{background:var(--primary-strong);border-color:var(--primary-strong)}
+button:active{transform:translateY(1px)}
+button.g{background:var(--panel);color:var(--ink);border:1px solid var(--line-strong)}
+button.g:hover{background:var(--code);border-color:var(--primary);color:var(--primary-strong)}
+#theme{min-width:44px;padding:.55rem .75rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{display:flex;max-width:1320px;margin:0 auto}
+nav{width:252px;flex:none;padding:1.25rem 1rem;position:sticky;top:calc(var(--header-h) + env(safe-area-inset-top,0px));align-self:flex-start;max-height:calc(100vh - var(--header-h) - 1rem);overflow:auto}
+nav button{display:flex;align-items:center;min-height:44px;width:100%;text-align:left;background:transparent;color:var(--mute);border:1px solid transparent;border-radius:8px;margin:.15rem 0;padding:.55rem .75rem;font-weight:600}
+nav button:hover{color:var(--ink);background:var(--panel)}
+nav button.on{background:var(--panel);color:var(--primary-strong);border-color:var(--line);box-shadow:0 4px 14px rgba(24,49,42,.04);border-left:3px solid var(--primary)}
+nav .d::after{content:"✓";margin-left:auto;color:var(--success);font-weight:800}
+main{flex:1;min-width:0;max-width:980px;padding:2rem clamp(1rem,4vw,3rem) 5rem}
+section{display:none;max-width:820px}section.on{display:block}
+.section-kicker{display:block;margin-bottom:.55rem;color:var(--primary);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;margin:.85rem 0;box-shadow:0 4px 18px rgba(24,49,42,.035)}
+.card b{color:var(--ink-strong)}
+.hero{position:relative;overflow:hidden;padding:clamp(1.5rem,5vw,3.25rem);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:1.25rem}
+.hero::after{content:"";position:absolute;width:220px;height:220px;right:-95px;bottom:-125px;border:34px solid var(--accent-soft);border-radius:50%}
+.hero p{font-size:clamp(1.05rem,2vw,1.22rem);color:var(--mute);max-width:38rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.25rem}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.quick-grid .card{margin:0;min-height:150px}
+.quick-grid .card p{color:var(--mute);font-size:.93rem}
+.progress-card{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.progress-card p{margin:.15rem 0}
+.progress-track{width:140px;height:8px;border-radius:999px;background:var(--code);overflow:hidden}
+.progress-track span{display:block;height:100%;width:0;background:var(--primary);transition:width .25s ease}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:1rem;overflow-x:auto;font-size:.84rem;margin:.65rem 0;line-height:1.55;position:relative}
+code{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.f{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:.75rem 1rem;border-left:3px solid var(--accent);border-radius:6px;display:block;overflow-x:auto;margin:.65rem 0;font-size:.9rem}
+textarea,select,input[type=search]{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line-strong);border-radius:7px;padding:.65rem .75rem}
+textarea{resize:vertical;min-height:112px}
+select{cursor:pointer}
+textarea:focus,select:focus,input:focus{border-color:var(--primary)}
+label{display:block;font-weight:700;margin:.85rem 0 .35rem;color:var(--ink-strong)}
+details{border:1px solid var(--line);border-radius:9px;background:var(--panel);margin:.65rem 0;padding:.75rem 1rem}
+details[open]{border-color:var(--line-strong);box-shadow:0 5px 18px rgba(24,49,42,.04)}
+summary{cursor:pointer;font-weight:700;min-height:44px;padding:.35rem 0}
+.sim{display:inline-block;color:var(--accent);font-size:.86rem;font-weight:800}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:.55rem .65rem;text-align:left;vertical-align:top}
+th{color:var(--ink-strong);font-weight:700}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.lv{display:flex;flex-wrap:wrap;gap:.4rem}
+.lv span{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem;margin:.1rem 0;font-size:.78rem;font-weight:700;color:var(--ink)}
+.lv .b{background:#e7f2ec}.lv .m{background:#eaf0f7}.lv .a{background:var(--accent-soft)}
+:root[data-theme="dark"] .lv .b,:root[data-theme="dark"] .lv .m{background:var(--code)}
+.th h3{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.5rem}
+#menu{display:none}
+#libList details{padding:.8rem 1rem}
+#libList pre{margin-top:.35rem}
+#libList pre + b{display:inline-block;margin-top:.25rem}
+#cout table th{width:55%}
+#done{margin-top:1.25rem}
+@media(max-width:760px){
+  :root{--header-h:64px}
+  header{padding:.55rem .75rem}
+  .brand-mark{display:none}
+  #menu{display:inline-flex}
+  nav{display:none;position:fixed;inset:calc(var(--header-h) + env(safe-area-inset-top,0px)) 0 0 0;width:auto;max-height:none;background:var(--bg);z-index:25;padding:.85rem}
+  nav.open{display:block}
+  nav button{font-size:1rem}
+  main{padding:1.25rem 1rem 4rem}
+  .quick-grid{grid-template-columns:1fr}
+  .quick-grid .card{min-height:0}
+  .hero{padding:1.35rem}
+  .hero-actions>*{flex:1 1 180px}
+  .progress-card{align-items:flex-start}
+  .progress-track{width:110px}
+  h1{font-size:2.25rem}
+  input,select,textarea,button{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header><button id="menu" class="g" aria-label="Open section menu" aria-expanded="false" aria-controls="nav">Menu</button><span class="brand-mark" aria-hidden="true">NP</span><b>Non-Parametric Statistics for Agricultural Research</b><button class="g" id="theme" aria-label="Switch color theme">Light / Dark</button></header>
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main" tabindex="-1">
+
+<section id="home">
+<span class="section-kicker">Research companion</span>
+<div class="hero">
+<h1>Choose, calculate, interpret and report rank-based tests</h1>
+<p>A practical statistical guide for agricultural researchers, with focused sericulture examples and browser-based calculators.</p>
+<div class="hero-actions">
+<button data-go="wizard">Find a test</button>
+<button class="g" data-go="calc">Open calculators</button>
+</div>
+</div>
+<div class="quick-grid">
+<div class="card"><b>New to rank-based methods?</b><p>Start with the foundations, then work through the Mann–Whitney chapter.</p></div>
+<div class="card"><b>Have data ready?</b><p>Run an asymptotic test and copy a concise results summary.</p></div>
+<div class="card"><b>Preparing a report?</b><p>Use reporting templates that include effect sizes and sample context.</p></div>
+</div>
+<div class="card progress-card"><div><b>Learning progress</b><p id="prog">0 of 8 sections marked complete.</p></div><div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div></div>
+<p class="sim">All example datasets are simulated, not field observations.</p>
+</section>
+
+<section id="found">
+<h2>Foundations</h2>
+<p>Non-parametric (distribution-free) methods base inference on ranks, signs or permutations instead of assuming a normal distribution. They are preferred for ordinal scores, small samples with clear skew, outliers, or counts such as pest numbers per plant.</p>
+<div class="card"><b>Ranking and ties</b><p>Sort all observations and assign ranks 1…N. Tied values receive the mean of the ranks they occupy. Ties shrink the variance of rank statistics, so tests apply a tie correction.</p>
+<span class="f">tie term = Σ (t³ − t) over each set of t tied values</span></div>
+<div class="card"><b>Median test or distribution test?</b><p>Mann–Whitney and Kruskal–Wallis compare whole distributions. They test a difference in medians only if the group distributions have the same shape and spread. State this honestly in your report.</p></div>
+<div class="card"><b>Exact vs asymptotic</b><p>Exact p-values come from the permutation distribution of the statistic and suit small samples. Asymptotic p-values use a normal or χ² approximation. The calculators here use asymptotic p-values with tie and continuity corrections, so confirm small samples (n below about 10 per group) with exact functions in R or Python.</p></div>
+<div class="card"><b>Reporting essentials</b><p>Report n, median and IQR per group, the test statistic, p-value, an effect size and a confidence interval where available. A non-significant result does not prove equality.</p></div>
+</section>
+
+<section id="theory" class="th">
+<h2>Chapter: Mann–Whitney U test (full theory)</h2>
+<p class="lv"><span class="b">Level 1 Beginner</span><span class="m">Level 2 Intermediate</span><span class="a">Level 3 Advanced</span></p>
+<p>This chapter follows the full 14-part structure from your specification. The other chapters still use the short format.</p>
+
+<h3>A. Background</h3>
+<p>Wilcoxon (1945) proposed a rank-sum statistic for two samples of equal size. Mann and Whitney (1947) generalised it to unequal sizes and expressed it as a count of pairs, the U statistic. The two procedures are equivalent. The problem they solve: comparing two independent groups when normality of the measurements is doubtful, the data are ordinal, or outliers distort the mean.</p>
+
+<h3>B. Concept</h3>
+<p class="lv"><span class="b">Level 1</span></p>
+<p>Pool both groups, rank everything from smallest to largest, then see whether one group’s ranks cluster at the top. If breed A’s cocoons keep landing among the heaviest, A’s rank total will be high.</p>
+<p class="lv"><span class="m">Level 2</span></p>
+<p>The test asks whether a randomly chosen A observation tends to exceed a randomly chosen B observation. Pairs that favour A are counted; ties count one half.</p>
+<p class="lv"><span class="a">Level 3</span></p>
+<p>Let ψ = P(X &gt; Y) + ½P(X = Y). Under H₀: F = G, ψ = ½. The test is consistent against alternatives with ψ ≠ ½, so it detects stochastic dominance. It is not a pure test of medians. Distributions with equal medians but different shapes can still give ψ ≠ ½.</p>
+
+<h3>C. Mathematics and derivation</h3>
+<span class="f">U_A = Σᵢ Σⱼ [ 1(Xᵢ &gt; Yⱼ) + ½·1(Xᵢ = Yⱼ) ]     i = 1…n₁, j = 1…n₂
+R_A = sum of the pooled ranks of group A
+U_A = R_A − n₁(n₁+1)/2,     U_A + U_B = n₁n₂</span>
+<p><b>Why U = R − n₁(n₁+1)/2.</b> The pooled rank of Xᵢ equals (number of X values ≤ Xᵢ) plus (number of Y values below Xᵢ). Summing over all i, the first part adds 1+2+…+n₁ = n₁(n₁+1)/2 and the second part is U_A. Rearranging gives the formula.</p>
+<span class="f">E(U) = n₁n₂/2        Var(U) = n₁n₂(N+1)/12,     N = n₁ + n₂
+Var(U) with ties = n₁n₂/12 · [ (N+1) − Σ(t³−t) / (N(N−1)) ]
+z = ( |U − E(U)| − 0.5 ) / √Var(U)      (0.5 = continuity correction)</span>
+<p>Here t is the size of each group of tied values. Under H₀ every one of the C(N, n₁) ways to assign ranks to group A is equally likely, which gives the exact distribution of U. The normal approximation holds because U is a sum of weakly dependent indicators.</p>
+
+<h3>D. Assumptions</h3>
+<details><summary>Independence</summary><p>Observations within and between groups must be independent. Needed because the permutation distribution relies on exchangeability. Check the design: repeated cocoons from the same tray violate it. Remedy: analyse tray means or use a mixed or cluster-aware method.</p></details>
+<details><summary>Ordinal or continuous outcome</summary><p>Values must be rankable. Many ties weaken the approximation, so use the tie-corrected variance or an exact test with ties handled.</p></details>
+<details><summary>Same shape (only for a median interpretation)</summary><p>Without equal shapes the test speaks about stochastic dominance. Check histograms or boxplots. If shapes differ, report ψ and avoid saying “median difference”. The Brunner–Munzel test is an alternative when spreads differ.</p></details>
+
+<h3>E. Method</h3>
+<p>1) State the question and H₀: F = G. 2) Design: two independent groups, randomised where possible. 3) Pool and rank, using mean ranks for ties. 4) Compute R_A, then U_A. 5) Find the exact p-value for small samples without ties, otherwise z. 6) Report effect size and interval. 7) Interpret in biological terms.</p>
+
+<h3>F. Worked example (simulated data)</h3>
+<p>Cocoon weight (g), n₁ = n₂ = 5. A: 1.82, 1.95, 1.78, 2.01, 1.88. B: 1.65, 1.72, 1.80, 1.58, 1.69.</p>
+<div class="tbl"><table><tr><th>Pooled order</th><td>1.58 B (1), 1.65 B (2), 1.69 B (3), 1.72 B (4), 1.78 A (5), 1.80 B (6), 1.82 A (7), 1.88 A (8), 1.95 A (9), 2.01 A (10)</td></tr></table></div>
+<span class="f">R_A = 5+7+8+9+10 = 39       R_B = 1+2+3+4+6 = 16   (check: 39+16 = 55 = N(N+1)/2)
+U_A = 39 − 5·6/2 = 24       U_B = 25 − 24 = 1
+Exact: U ≤ 1 occurs in 2 of C(10,5) = 252 arrangements, so two-sided p = 4/252 = 0.0159
+Normal: E(U)=12.5, Var=25·11/12=22.917, z=(11.5−0.5)/4.787=2.30, p ≈ 0.022
+Effect size: rank-biserial r = 2·24/25 − 1 = 0.92;  ψ = 24/25 = 0.96</span>
+<p>Decision at α = 0.05: reject H₀. Both p-values agree on the conclusion, but the exact one is the right choice here.</p>
+
+<h3>G. Agricultural uses</h3>
+<p>1) Cocoon weight of two silkworm breeds. 2) Mulberry leaf yield under two irrigation methods. Also pest counts per plant under organic and conventional farming, where counts are skewed.</p>
+
+<h3>H–J. R and Python</h3>
+<pre><code>a &lt;- c(1.82,1.95,1.78,2.01,1.88); b &lt;- c(1.65,1.72,1.80,1.58,1.69)
+wilcox.test(a, b, exact = TRUE, conf.int = TRUE)   # W = 24, p-value = 0.01587
+# manual
+r  &lt;- rank(c(a, b)); RA &lt;- sum(r[1:5]); UA &lt;- RA - 5*6/2   # 24</code></pre>
+<pre><code>from scipy.stats import mannwhitneyu, rankdata
+a=[1.82,1.95,1.78,2.01,1.88]; b=[1.65,1.72,1.80,1.58,1.69]
+print(mannwhitneyu(a, b, method="exact"))   # statistic=24.0, pvalue=0.0159
+r = rankdata(a+b); UA = r[:5].sum() - 5*6/2  # 24.0</code></pre>
+<p><b>Errors:</b> in R, <code>wilcox.test</code> switches to the normal approximation when ties exist and warns that exact p cannot be computed. In SciPy, set <code>method</code> explicitly so exact and asymptotic results are not mixed. Both report U (or W) for the first sample, so swapping the arguments gives U_B.</p>
+
+<h3>K. Reporting</h3>
+<p>“Cocoon weight was higher in breed A (Mdn = 1.88 g) than breed B (Mdn = 1.69 g), U = 24, exact p = 0.016, rank-biserial r = 0.92 (simulated data).” Add the interval for the Hodges–Lehmann shift, the median of all pairwise differences (A − B), from <code>conf.int = TRUE</code>. A small p does not show a large effect, so report r and the interval beside it.</p>
+
+<h3>L–M. Limits and extensions</h3>
+<p>Power is lower than a t-test when data are truly normal (about 95% asymptotic relative efficiency, and higher for heavy-tailed data). It does not adjust for covariates. Extensions: Brunner–Munzel for unequal spreads, the Hodges–Lehmann estimator, and permutation versions for arbitrary statistics.</p>
+
+<h3>N. Practice</h3>
+<details><summary>Questions</summary>
+<p>1. Show why U_A + U_B = n₁n₂. 2. Swap A and B in the example. What are U and p? 3. R code: run the example with a tied value added. What changes?</p>
+<p><b>MCQ.</b> Mann–Whitney tests exactly the equality of medians. (a) Always (b) Only if shapes are equal. Answer: (b), because otherwise it tests stochastic dominance.</p>
+<p><b>MCQ.</b> With U_A = 24 and n₁ = n₂ = 5, U_B equals (a) 1 (b) 25 (c) 12.5. Answer: (a), since U_A + U_B = 25.</p></details>
+<p>Sources: Wilcoxon (1945), <i>Biometrics Bulletin</i>; Mann and Whitney (1947), <i>Annals of Mathematical Statistics</i>; Conover, <i>Practical Nonparametric Statistics</i>; Hollander, Wolfe and Chicken, <i>Nonparametric Statistical Methods</i>.</p>
+</section>
+
+<section id="lib">
+<h2>Test library</h2>
+<input type="search" id="q" placeholder="Search tests, e.g. paired, trend, survival" aria-label="Search tests">
+<div id="libList"></div>
+</section>
+
+<section id="wizard">
+<h2>Test wizard</h2>
+<label for="w1">Objective</label>
+<select id="w1"><option value="one">Compare one sample to a reference median</option><option value="cmp" selected>Compare groups</option><option value="assoc">Association between two ordinal/continuous variables</option><option value="trend">Trend over time</option><option value="cat">Association between categorical variables</option><option value="surv">Time to event, with censoring</option></select>
+<label for="w2">Number of groups</label>
+<select id="w2"><option value="2">2</option><option value="3">3 or more</option></select>
+<label for="w3">Observations</label>
+<select id="w3"><option value="ind">Independent</option><option value="pair">Paired, repeated or blocked</option></select>
+<button id="wgo" style="margin-top:.8rem">Recommend a test</button>
+<div id="wout"></div>
+</section>
+
+<section id="calc">
+<h2>Calculators</h2>
+<p>Separate values with spaces, commas or new lines. Results use asymptotic p-values.</p>
+<label for="ct">Test</label>
+<select id="ct"><option value="mw">Mann–Whitney U (two independent groups)</option><option value="wsr">Wilcoxon signed-rank (paired)</option><option value="kw">Kruskal–Wallis (3+ groups, one group per line in box A)</option><option value="sp">Spearman correlation</option></select>
+<p id="chelp" style="color:var(--mute)"></p>
+<label for="ca" id="cal">A</label><textarea id="ca" rows="4"></textarea>
+<label for="cb" id="cbl">B</label><textarea id="cb" rows="4"></textarea>
+<p><button id="crun">Run test</button> <button class="g" id="cex">Load simulated example</button> <button class="g" id="ccopy">Copy results</button></p>
+<div id="cout" class="card" aria-live="polite">Results appear here.</div>
+</section>
+
+<section id="case">
+<h2>Case study: cocoon weight of two silkworm breeds</h2>
+<p><span class="sim">Simulated data.</span> A researcher rears two breeds under identical conditions and weighs 10 cocoons per breed (g). Weights are continuous but the sample is small, so a rank-based comparison is a sensible check against outliers.</p>
+<div class="tbl"><table><tr><th>Breed</th><th>Cocoon weight (g)</th></tr>
+<tr><td>A</td><td>1.82 1.95 1.78 2.01 1.88 1.92 1.75 1.99 1.85 1.90</td></tr>
+<tr><td>B</td><td>1.65 1.72 1.80 1.58 1.69 1.77 1.62 1.74 1.70 1.66</td></tr></table></div>
+<p>H₀: the two breeds have the same cocoon-weight distribution. H₁: one breed tends to produce heavier cocoons. Load this data in the calculator with the example button, then use the R or Python code below to confirm with an exact test.</p>
+<pre><code>a &lt;- c(1.82,1.95,1.78,2.01,1.88,1.92,1.75,1.99,1.85,1.90)
+b &lt;- c(1.65,1.72,1.80,1.58,1.69,1.77,1.62,1.74,1.70,1.66)
+wilcox.test(a, b, exact = TRUE, conf.int = TRUE)</code></pre>
+<pre><code>from scipy.stats import mannwhitneyu
+a=[1.82,1.95,1.78,2.01,1.88,1.92,1.75,1.99,1.85,1.90]
+b=[1.65,1.72,1.80,1.58,1.69,1.77,1.62,1.74,1.70,1.66]
+print(mannwhitneyu(a, b, alternative="two-sided", method="exact"))</code></pre>
+<button class="g" id="gocalc">Open in calculator</button>
+</section>
+
+<section id="report">
+<h2>Reporting templates</h2>
+<div class="card"><b>Mann–Whitney U</b><p>Cocoon weight differed between breed A (Mdn = [x], IQR = [x–x], n = [n]) and breed B (Mdn = [x], IQR = [x–x], n = [n]), U = [U], z = [z], p = [p], rank-biserial r = [r].</p></div>
+<div class="card"><b>Kruskal–Wallis</b><p>Cocoon yield differed among the [k] varieties, H([df]) = [H], p = [p], ε² = [ε²]. Dunn’s post-hoc tests with Holm adjustment showed [pairs].</p></div>
+<div class="card"><b>Wilcoxon signed-rank</b><p>Knowledge scores increased after training (Mdn before = [x], after = [x]), W = [W], p = [p], matched-pairs rank-biserial r = [r], n = [n] after dropping [z] zero differences.</p></div>
+<div class="card"><b>Spearman</b><p>Humidity and cocoon yield were [positively/negatively] associated, ρ = [ρ], n = [n], p = [p]. Association does not establish causation.</p></div>
+</section>
+
+<section id="refs">
+<h2>References</h2>
+<ul>
+<li>Conover, W. J. <i>Practical Nonparametric Statistics.</i> Wiley.</li>
+<li>Hollander, M., Wolfe, D. A., and Chicken, E. <i>Nonparametric Statistical Methods.</i> Wiley.</li>
+<li>Gibbons, J. D., and Chakraborti, S. <i>Nonparametric Statistical Inference.</i> CRC Press.</li>
+<li>Siegel, S., and Castellan, N. J. <i>Nonparametric Statistics for the Behavioral Sciences.</i> McGraw-Hill.</li>
+<li>Lehmann, E. L. <i>Nonparametrics: Statistical Methods Based on Ranks.</i></li>
+<li>Official documentation for R (<code>stats</code>, <code>coin</code>, <code>PMCMRplus</code>, <code>survival</code>, <code>vegan</code>) and Python (<code>scipy.stats</code>, <code>statsmodels</code>, <code>scikit-posthocs</code>, <code>lifelines</code>).</li>
+</ul>
+</section>
+<p style="margin-top:2rem"><button class="g" id="done">Mark this section complete</button></p>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const SEC=[["home","Home"],["found","Foundations"],["theory","Chapter: Mann–Whitney"],["lib","Test library"],["wizard","Test wizard"],["calc","Calculators"],["case","Case study"],["report","Reporting"],["refs","References"]];
+let done={};try{done=JSON.parse(localStorage.getItem("np_done")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("np_done",JSON.stringify(done))}catch(e){}}
+let cur="home";
+function go(id){cur=id;$$("section").forEach(s=>s.classList.toggle("on",s.id===id));buildNav();$("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");$("#done").textContent=done[id]?"Mark as not complete":"Mark this section complete";$("#done").style.display=id==="home"?"none":"";window.scrollTo(0,0);history.replaceState(null,"","#"+id)}
+function buildNav(){$("#nav").innerHTML="";SEC.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.className=(id===cur?"on ":"")+(done[id]?"d":"");if(id===cur)b.setAttribute("aria-current","page");b.onclick=()=>go(id);$("#nav").appendChild(b)});const n=SEC.filter(([id])=>done[id]).length;const total=SEC.length-1;$("#prog").textContent=n+" of "+total+" sections marked complete.";const bar=$("#progressBar");if(bar)bar.style.width=(n/total*100)+"%"}
+$("#done").onclick=()=>{done[cur]=!done[cur];save();go(cur)};
+$("#menu").onclick=()=>{const open=$("#nav").classList.toggle("open");$("#menu").setAttribute("aria-expanded",open?"true":"false");$("#menu").setAttribute("aria-label",open?"Close section menu":"Open section menu")};
+$$("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
+const savedTheme=localStorage.getItem("np_theme");if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+$("#theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme==="dark"||(d.dataset.theme!== "light"&&matchMedia("(prefers-color-scheme: dark)").matches);const next=dark?"light":"dark";d.dataset.theme=next;localStorage.setItem("np_theme",next)};
+
+/* ---- test library ---- */
+const T={
+sign:["Sign test","paired one-sample median","Counts positive vs negative differences from a reference or between pairs.","Median difference = 0 (P(+) = P(−) = ½).","Independent pairs; ordinal data suffices.","binom.test(sum(d>0), sum(d!=0))","from scipy.stats import binomtest\nbinomtest(sum(d>0), sum(d!=0))"],
+wsr:["Wilcoxon signed-rank","paired one-sample median before after","Uses signs and ranks of paired differences; more powerful than the sign test when differences are roughly symmetric.","Distribution of differences is symmetric about 0.","Independent pairs; differences symmetric; zero differences dropped.","wilcox.test(before, after, paired=TRUE, conf.int=TRUE)","from scipy.stats import wilcoxon\nwilcoxon(before, after)"],
+mw:["Mann–Whitney U (Wilcoxon rank-sum)","two independent groups compare","Compares two independent groups through ranks.","Both groups come from the same distribution (P(X>Y) = ½).","Independent observations; ordinal or continuous; medians compared only if shapes match.","wilcox.test(a, b, conf.int=TRUE)","from scipy.stats import mannwhitneyu\nmannwhitneyu(a, b)"],
+kw:["Kruskal–Wallis H","three or more independent groups","Rank-based one-way comparison of k independent groups.","All k groups share one distribution.","Independent groups; similar shapes for a median interpretation.","kruskal.test(y ~ g, data=d)","from scipy.stats import kruskal\nkruskal(g1, g2, g3)"],
+dunn:["Dunn post-hoc test","multiple comparison after Kruskal-Wallis","Pairwise rank comparisons after a significant Kruskal–Wallis test, with Holm, Bonferroni or BH adjustment.","No difference for each pair.","Follows a significant omnibus test.","FSA::dunnTest(y ~ g, data=d, method='holm')","import scikit_posthocs as sp\nsp.posthoc_dunn([g1,g2,g3], p_adjust='holm')"],
+fr:["Friedman test","blocks repeated measures three or more related","Ranks treatments within each block (e.g. location, season) and compares rank sums.","Treatments have the same effect within blocks.","One observation per treatment per block; blocks independent.","friedman.test(y ~ trt | block, data=d)","from scipy.stats import friedmanchisquare\nfriedmanchisquare(t1, t2, t3)"],
+sp:["Spearman’s ρ","association correlation monotonic","Pearson correlation of ranks; measures monotonic association.","ρ = 0 (no monotonic association).","Paired observations; at least ordinal.","cor.test(x, y, method='spearman')","from scipy.stats import spearmanr\nspearmanr(x, y)"],
+ke:["Kendall’s τ","association correlation ties small samples","Based on concordant vs discordant pairs; preferred with many ties or small n.","τ = 0.","Paired observations; at least ordinal.","cor.test(x, y, method='kendall')","from scipy.stats import kendalltau\nkendalltau(x, y)"],
+chi:["Pearson χ² test of independence","categorical contingency association","Compares observed with expected counts in an r × c table.","Rows and columns are independent.","Expected counts mostly ≥ 5; independent observations.","chisq.test(table)","from scipy.stats import chi2_contingency\nchi2_contingency(table)"],
+fi:["Fisher’s exact test","categorical small counts 2x2","Exact test for 2 × 2 tables, suited to small expected counts.","Odds ratio = 1.","Fixed margins; independent observations.","fisher.test(table)","from scipy.stats import fisher_exact\nfisher_exact(table)"],
+mc:["McNemar test","paired binary categorical before after","Tests change in paired binary outcomes using discordant pairs.","Marginal proportions are equal.","Paired binary data.","mcnemar.test(table)","from statsmodels.stats.contingency_tables import mcnemar\nmcnemar(table, exact=True)"],
+mk:["Mann–Kendall trend test with Sen’s slope","trend time series rainfall","Tests monotonic trend; Sen’s slope is the median of pairwise slopes.","No monotonic trend.","Serially independent data (otherwise use a modified test); few missing values.","trend::mk.test(x); trend::sens.slope(x)","import pymannkendall as mk\nmk.original_test(x)"],
+km:["Kaplan–Meier and log-rank","survival censored time to event","Estimates survival curves with censoring and compares groups.","Survival curves are identical.","Non-informative censoring.","survival::survdiff(Surv(time,event) ~ group, data=d)","from lifelines.statistics import logrank_test\nlogrank_test(t1, t2, e1, e2)"],
+pm:["Permutation test","resampling exact small sample","Builds the null distribution by reshuffling labels; works for any statistic.","Labels are exchangeable under H₀.","Exchangeability.","coin::oneway_test(y ~ g, data=d, distribution=approximate(1e5))","from scipy.stats import permutation_test"],
+pv:["PERMANOVA","multivariate community distance","Distance-based multivariate comparison of groups (microbial or insect communities).","Group centroids are equal.","Similar dispersions between groups (check with betadisper).","vegan::adonis2(dist ~ group, data=d)","from skbio.stats.distance import permanova"]};
+const keys=Object.keys(T);
+function copyBtn(t){return `<button class="g" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.c)" data-c="${t.replace(/"/g,'&quot;')}">Copy</button>`}
+function entry(k){const t=T[k];return `<details data-k="${k}"><summary>${t[0]}</summary><p>${t[2]}</p><p><b>H₀:</b> ${t[3]}</p><p><b>Assumptions:</b> ${t[4]}</p><b>R</b> ${copyBtn(t[5])}<pre><code>${t[5]}</code></pre><b>Python</b> ${copyBtn(t[6])}<pre><code>${t[6]}</code></pre></details>`}
+function renderLib(){const q=$("#q").value.toLowerCase();const r=keys.filter(k=>(T[k].join(" ")).toLowerCase().includes(q));$("#libList").innerHTML=r.length?r.map(entry).join(""):"<p>No tests match. Try another word.</p>"}
+$("#q").oninput=renderLib;renderLib();
+
+/* ---- wizard ---- */
+function pick(o,g,d){if(o==="one")return["wsr","sign"];if(o==="assoc")return["sp","ke"];if(o==="trend")return["mk"];if(o==="surv")return["km"];if(o==="cat")return d==="pair"?["mc"]:["chi","fi"];if(g==="2")return d==="ind"?["mw","pm"]:["wsr","sign"];return d==="ind"?["kw","dunn"]:["fr"]}
+$("#wgo").onclick=()=>{const r=pick($("#w1").value,$("#w2").value,$("#w3").value);$("#wout").innerHTML=`<p>Recommended first, then an alternative:</p>`+r.map(entry).join("").replace(/<details/g,"<details open")+`<div class="card"><b>Caution.</b> Rank tests compare distributions. They answer a median question only when the groups have similar shapes.</div>`};
+
+/* ---- maths ---- */
+function lg(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function gQ(a,x){if(x<=0)return 1;const pre=Math.exp(-x+a*Math.log(x)-lg(a));if(x<a+1){let s=1/a,d=s,n=a;for(let i=0;i<500;i++){n++;d*=x/n;s+=d;if(Math.abs(d)<Math.abs(s)*1e-14)break}return 1-s*pre}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<1e-14)break}return pre*h}
+function bc(a,b,x){const qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-300)d=1e-300;d=1/d;let h=d;for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-300)d=1e-300;c=1+aa/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-300)d=1e-300;c=1+aa/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<1e-14)break}return h}
+function ib(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*bc(a,b,x)/a:1-bt*bc(b,a,1-x)/b}
+const pZ=z=>gQ(.5,z*z/2), pChi=(x,df)=>gQ(df/2,x/2), pT=(t,df)=>ib(df/2,.5,df/(df+t*t));
+function rk(v){const ix=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]),r=Array(v.length),ties=[];let i=0;while(i<ix.length){let j=i;while(j+1<ix.length&&ix[j+1][0]===ix[i][0])j++;const av=(i+j)/2+1;for(let k=i;k<=j;k++)r[ix[k][1]]=av;if(j>i)ties.push(j-i+1);i=j+1}return{r,ties}}
+const tc=t=>t.reduce((s,x)=>s+x**3-x,0), sum=a=>a.reduce((s,x)=>s+x,0);
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const f=(x,d=4)=>Number.isFinite(x)?(Math.abs(x)<1e-4&&x!==0?x.toExponential(2):x.toFixed(d)):"n/a";
+const nums=s=>(s.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi)||[]).map(Number);
+
+function mw(a,b){const n1=a.length,n2=b.length,N=n1+n2;if(n1<2||n2<2)throw"Each group needs at least 2 values.";const {r,ties}=rk(a.concat(b)),R1=sum(r.slice(0,n1)),U1=R1-n1*(n1+1)/2,U2=n1*n2-U1,mu=n1*n2/2,v=n1*n2/12*((N+1)-tc(ties)/(N*(N-1)));if(v<=0)throw"All values are identical.";const z=Math.max(0,Math.abs(U1-mu)-.5)/Math.sqrt(v);return[["n (A, B)",n1+", "+n2],["Median (A, B)",f(med(a),3)+", "+f(med(b),3)],["Rank sum of A",f(R1,1)],["U (A, B)",f(U1,1)+", "+f(U2,1)],["z (tie and continuity corrected)",f(z,3)],["p (two-sided, normal approx.)",f(pZ(z))],["Rank-biserial r (A vs B)",f(2*U1/(n1*n2)-1,3)],["P(A > B) + ½P(tie)",f(U1/(n1*n2),3)]]}
+function wsr(a,b){if(a.length!==b.length)throw"Box A and box B need the same number of values.";const d=a.map((x,i)=>x-b[i]),z0=d.filter(x=>x===0).length,e=d.filter(x=>x!==0),n=e.length;if(n<2)throw"Fewer than 2 non-zero differences.";const {r,ties}=rk(e.map(Math.abs));let Wp=0,Wm=0;e.forEach((x,i)=>x>0?Wp+=r[i]:Wm+=r[i]);const mu=n*(n+1)/4,v=n*(n+1)*(2*n+1)/24-tc(ties)/48,z=Math.max(0,Math.abs(Wp-mu)-.5)/Math.sqrt(v);return[["Pairs used (zeros dropped)",n+" ("+z0+" zero)"],["Median difference (A − B)",f(med(e),3)],["W+ , W−",f(Wp,1)+", "+f(Wm,1)],["z (tie and continuity corrected)",f(z,3)],["p (two-sided, normal approx.)",f(pZ(z))],["Matched-pairs rank-biserial r",f((Wp-Wm)/(n*(n+1)/2),3)]]}
+function kw(txt){const g=txt.split(/\n/).map(nums).filter(x=>x.length);if(g.length<3)throw"Enter at least 3 groups, one group per line.";const all=[].concat(...g),N=all.length,{r,ties}=rk(all);let p=0,s=0;const rows=[];g.forEach((x,i)=>{const R=sum(r.slice(p,p+x.length));p+=x.length;s+=R*R/x.length;rows.push(["Group "+(i+1)+" (n, median, rank sum)",x.length+", "+f(med(x),3)+", "+f(R,1)])});const C=1-tc(ties)/(N**3-N);if(C<=0)throw"All values are identical.";const H=(12/(N*(N+1))*s-3*(N+1))/C,df=g.length-1;return rows.concat([["H (tie corrected)",f(H,3)],["df",df],["p (χ² approx.)",f(pChi(H,df))],["ε² = H/(N−1)",f(H/(N-1),3)]])}
+function sp(x,y){if(x.length!==y.length||x.length<3)throw"Box A and box B need the same number (at least 3) of values.";const a=rk(x).r,b=rk(y).r,n=a.length,ma=sum(a)/n,mb=sum(b)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(a[i]-ma)*(b[i]-mb);sxx+=(a[i]-ma)**2;syy+=(b[i]-mb)**2}if(!sxx||!syy)throw"One variable is constant.";const r=sxy/Math.sqrt(sxx*syy),t=r*Math.sqrt((n-2)/Math.max(1e-15,1-r*r)),df=n-2;return[["n",n],["Spearman ρ",f(r,4)],["t (df = "+df+")",Math.abs(r)>=1?"∞":f(t,3)],["p (two-sided, t approx.)",Math.abs(r)>=1?"0":f(pT(t,df))]]}
+
+const HELP={mw:["A: group 1","B: group 2","Two independent groups."],wsr:["A: first measurement (e.g. before)","B: second measurement (e.g. after)","Values in the same order for each pair."],kw:["Groups, one per line","(not used)","Each line is one group, for example one variety per line."],sp:["A: variable X","B: variable Y","Values in the same order for each unit."]};
+const EX={mw:["1.82 1.95 1.78 2.01 1.88 1.92 1.75 1.99 1.85 1.90","1.65 1.72 1.80 1.58 1.69 1.77 1.62 1.74 1.70 1.66"],wsr:["38 42 35 40 44 37 41 39 43 36","45 47 36 46 49 42 44 41 50 40"],kw:["1.8 1.9 2.1 1.7 2.0\n1.5 1.6 1.7 1.4 1.8\n2.2 2.4 2.1 2.5 2.3","(not used)"],sp:["60 65 70 72 75 80 85 90","1.1 1.3 1.2 1.6 1.5 1.9 1.8 2.1"]};
+let lastText="";
+function sync(){const t=$("#ct").value,h=HELP[t];$("#cal").textContent=h[0];$("#cbl").textContent=h[1];$("#chelp").textContent=h[2];$("#cb").disabled=t==="kw"}
+$("#ct").onchange=sync;sync();
+$("#cex").onclick=()=>{const t=$("#ct").value;$("#ca").value=EX[t][0];$("#cb").value=EX[t][1]};
+$("#crun").onclick=()=>{const t=$("#ct").value;try{const a=nums($("#ca").value),b=nums($("#cb").value);const rows=t==="mw"?mw(a,b):t==="wsr"?wsr(a,b):t==="kw"?kw($("#ca").value):sp(a,b);lastText=rows.map(r=>r[0]+": "+r[1]).join("\n");$("#cout").innerHTML="<table>"+rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")+"</table><p style='color:var(--mute)'>Asymptotic p-values. For small samples confirm with an exact test in R or Python.</p>"}catch(e){$("#cout").textContent="Cannot run: "+e}};
+$("#ccopy").onclick=async()=>{if(!lastText)return;try{await navigator.clipboard.writeText(lastText);const b=$("#ccopy");b.textContent="Copied";setTimeout(()=>b.textContent="Copy results",1400)}catch(e){$("#cout").insertAdjacentHTML("beforeend","<p>Copy failed. Select the results table manually.</p>")}};
+$("#gocalc").onclick=()=>{go("calc");$("#ct").value="mw";sync();$("#cex").click()};
+const initialHash=location.hash.slice(1);
+go(SEC.some(([id])=>id===initialHash)?initialHash:"home");
+</script>
+</body>
+</html>
