@@ -25,9 +25,9 @@
   --shadow:0 14px 36px rgba(0,0,0,.22)
 }}
 :root[data-theme="dark"]{--bg:#111914;--panel:#19231d;--ink:#e5ece7;--ink-strong:#f4f7f5;--mute:#adbab3;--line:#304038;--line-strong:#46584e;--primary:#82b99f;--primary-strong:#a6cdb8;--accent:#d6ad78;--accent-soft:#30281f;--success:#91c7a7;--code:#101712;--danger:#ef9d96;--shadow:0 14px 36px rgba(0,0,0,.22)}
-html{scroll-padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px));height:100%;scroll-behavior:smooth}
+html{scroll-padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px));height:100%;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,-apple-system,sans-serif;min-height:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,-apple-system,sans-serif;min-height:100%;-webkit-font-smoothing:antialiased}body.menu-open{overflow:hidden}
 h1,h2,h3{font-family:"Literata",Georgia,serif;line-height:1.2;margin:0 0 .65rem;color:var(--ink-strong);text-wrap:balance}
 h1{font-size:clamp(2.15rem,5vw,3.4rem);letter-spacing:-.035em;max-width:19ch}
 h2{font-size:clamp(1.75rem,3vw,2.35rem);letter-spacing:-.02em}
@@ -40,7 +40,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:rgba(25,35,29,.96)}}
 :root[data-theme="dark"] header{background:rgba(25,35,29,.96)}
 .brand-mark{width:38px;height:38px;display:grid;place-items:center;flex:none;border:1px solid var(--line);border-radius:9px;background:var(--primary);color:#fff;font:700 1rem "Literata",serif}
-header b{font-family:"Literata",Georgia,serif;flex:1;font-size:clamp(.92rem,2vw,1.08rem);line-height:1.25;max-width:42rem}
+header b{font-family:"Literata",Georgia,serif;flex:1;min-width:0;font-size:clamp(.92rem,2vw,1.08rem);line-height:1.25;max-width:42rem}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:7px;padding:.58rem 1rem;font-weight:700;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
 button:hover{background:var(--primary-strong);border-color:var(--primary-strong)}
@@ -103,8 +103,8 @@ th{color:var(--ink-strong);font-weight:700}
   header{padding:.55rem .75rem}
   .brand-mark{display:none}
   #menu{display:inline-flex}
-  nav{display:none;position:fixed;inset:calc(var(--header-h) + env(safe-area-inset-top,0px)) 0 0 0;width:auto;max-height:none;background:var(--bg);z-index:25;padding:.85rem}
-  nav.open{display:block}
+  nav{display:none;position:fixed;inset:calc(var(--header-h) + env(safe-area-inset-top,0px)) 0 0 0;width:auto;max-height:none;background:var(--bg);z-index:25;padding:.85rem;padding-bottom:calc(.85rem + env(safe-area-inset-bottom,0px))}
+  nav.open{display:block;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   nav button{font-size:1rem}
   main{padding:1.25rem 1rem 4rem}
   .quick-grid{grid-template-columns:1fr}
@@ -321,10 +321,10 @@ const SEC=[["home","Home"],["found","Foundations"],["chap","Chapters"],["hub","T
 let done={};try{done=JSON.parse(localStorage.getItem("np_done")||"{}")}catch(e){}
 function save(){try{localStorage.setItem("np_done",JSON.stringify(done))}catch(e){}}
 let cur="home";
-function go(id){cur=id;$$("section").forEach(s=>s.classList.toggle("on",s.id===id));buildNav();$("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded","false");$("#done").textContent=done[id]?"Mark as not complete":"Mark this section complete";$("#done").style.display=id==="home"?"none":"";window.scrollTo(0,0);{if(id==="home"){if(location.hash)history.pushState(null,"",location.pathname+location.search)}else if(location.hash!=="#"+id)history.pushState(null,"","#"+id)}}
+function setMenu(open){$("#nav").classList.toggle("open",open);document.body.classList.toggle("menu-open",open);$("#menu").setAttribute("aria-expanded",open?"true":"false");$("#menu").setAttribute("aria-label",open?"Close section menu":"Open section menu")}function go(id){cur=id;$$("section").forEach(s=>s.classList.toggle("on",s.id===id));buildNav();setMenu(false);$("#done").textContent=done[id]?"Mark as not complete":"Mark this section complete";$("#done").style.display=id==="home"?"none":"";window.scrollTo(0,0);{if(id==="home"){if(location.hash)history.pushState(null,"",location.pathname+location.search)}else if(location.hash!=="#"+id)history.pushState(null,"","#"+id)}}
 function buildNav(){$("#nav").innerHTML="";SEC.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.className=(id===cur?"on ":"")+(done[id]?"d":"");if(id===cur)b.setAttribute("aria-current","page");b.onclick=()=>go(id);$("#nav").appendChild(b)});const n=SEC.filter(([id])=>done[id]).length;const total=SEC.length-1;$("#prog").textContent=n+" of "+total+" sections marked complete.";const bar=$("#progressBar");if(bar)bar.style.width=(n/total*100)+"%"}
 $("#done").onclick=()=>{done[cur]=!done[cur];save();go(cur)};
-$("#menu").onclick=()=>{const open=$("#nav").classList.toggle("open");$("#menu").setAttribute("aria-expanded",open?"true":"false");$("#menu").setAttribute("aria-label",open?"Close section menu":"Open section menu")};
+$("#menu").onclick=()=>setMenu(!$("#nav").classList.contains("open"));addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#nav").classList.contains("open")){setMenu(false);$("#menu").focus()}});
 $$("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
 let savedTheme=null;try{savedTheme=localStorage.getItem("np_theme")}catch(e){}if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("#theme").onclick=()=>{const d=document.documentElement;const dark=d.dataset.theme==="dark"||(d.dataset.theme!== "light"&&matchMedia("(prefers-color-scheme: dark)").matches);const next=dark?"light":"dark";d.dataset.theme=next;try{localStorage.setItem("np_theme",next)}catch(e){}};
@@ -372,7 +372,7 @@ km:"Kaplan–Meier estimates the probability of remaining event-free over time w
 pm:"A permutation test builds a null reference distribution by reassigning labels and recalculating a chosen statistic. Reassign only what the original design allowed: keep matched pairs or blocks intact, for example. The p-value is only valid under that exchangeability or randomization assumption; many permutations give an approximate result.",
 pv:"PERMANOVA compares groups using distances among multivariate observations and permutations. A significant result can reflect differences in group location, dispersion, or both, so check dispersion separately and interpret the distance measure. Restrict permutations to respect blocks or other design constraints."
 };
-function copyBtn(t){return `<button class="g" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.c)" data-c="${t.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">Copy</button>`}
+async function copyText(text){if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(text);return}catch(e){}}const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.left="-9999px";document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);let copied=false;try{copied=document.execCommand("copy")}finally{document.body.removeChild(field)}if(!copied)throw new Error("Copy is unavailable; select and copy the text manually.")}async function copyCode(button){try{await copyText(button.dataset.c);button.textContent="Copied"}catch(e){button.textContent="Copy unavailable"}setTimeout(()=>button.textContent="Copy",1400)}function copyBtn(t){return `<button class="g" onclick="copyCode(this)" data-c="${t.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">Copy</button>`}
 function entry(k){const t=T[k];return `<details data-k="${k}"><summary>${t[0]}</summary><p>${t[2]}</p><p><b>How to interpret and use it:</b> ${EXPL[k]}</p><p><b>H₀:</b> ${t[3]}</p><p><b>Assumptions:</b> ${t[4]}</p><b>R</b> ${copyBtn(t[5])}<pre><code>${t[5]}</code></pre><b>Python</b> ${copyBtn(t[6])}<pre><code>${t[6]}</code></pre></details>`}
 function renderLib(){const q=$("#q").value.toLowerCase();const r=keys.filter(k=>(T[k].join(" ")).toLowerCase().includes(q));$("#libList").innerHTML=r.length?r.map(entry).join(""):"<p>No tests match. Try another word.</p>"}
 $("#q").oninput=renderLib;renderLib();
@@ -508,7 +508,7 @@ function sync(){const t=$("#ct").value,h=HELP[t];$("#cal").textContent=h[0];$("#
 $("#ct").onchange=sync;sync();
 $("#cex").onclick=()=>{const t=$("#ct").value;$("#ca").value=EX[t][0];$("#cb").value=EX[t][1]};
 $("#crun").onclick=()=>{const t=$("#ct").value;try{const a=nums($("#ca").value),b=nums($("#cb").value),rows=t==="mw"?mw(a,b):t==="wsr"?wsr(a,b):t==="sg1"?signOne(a,b):t==="sgp"?signPaired(a,b):t==="kw"?kw($("#ca").value):sp(a,b);lastText=rows.map(r=>r[0]+": "+r[1]).join("\n");$("#cout").innerHTML="<table>"+rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")+`</table><p style='color:var(--mute)'>${t==="sg1"||t==="sgp"?"Exact two-sided binomial p-value. Tied observations are excluded.":"Asymptotic p-values. Mann–Whitney and Wilcoxon also show an exact p-value for small samples without ties; with ties or small samples in the other tests, confirm with an exact method in R or Python."}</p>`}catch(e){$("#cout").textContent="Cannot run: "+e}};
-$("#ccopy").onclick=async()=>{if(!lastText)return;try{await navigator.clipboard.writeText(lastText);const b=$("#ccopy");b.textContent="Copied";setTimeout(()=>b.textContent="Copy results",1400)}catch(e){$("#cout").insertAdjacentHTML("beforeend","<p>Copy failed. Select the results table manually.</p>")}};
+$("#ccopy").onclick=async()=>{if(!lastText)return;try{await copyText(lastText);const b=$("#ccopy");b.textContent="Copied";setTimeout(()=>b.textContent="Copy results",1400)}catch(e){$("#cout").insertAdjacentHTML("beforeend","<p>Copy failed. Select the results table manually.</p>")}};
 $("#gocalc").onclick=()=>{go("calc");$("#ct").value="mw";sync();$("#cex").click()};
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 $("#stats").innerHTML=[[keys.length,"tests in the library"],[6,"live calculators"],[2,"languages of code (R, Python)"],[SEC.length-1,"trackable sections"]].map(([n,l])=>`<div class="stat"><b data-n="${n}">${n}</b><span>${l}</span></div>`).join("");
@@ -535,7 +535,7 @@ $("#crun").onclick=()=>{const t=$("#ct").value;if(!own.includes(t))return old();
 $("#ccopy").insertAdjacentHTML("afterend",' <button class="g" id="crst">Reset</button>');$("#crst").onclick=()=>{$("#ca").value=$("#cb").value="";lastText="";$("#cout").textContent="Results appear here."};
 const st=$$(".stat b")[1];if(st){st.dataset.n=19;st.textContent=19;st.nextElementSibling.textContent="live calculators"}
 })();
-$$(".rt").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy reporting statement",1400)}catch(e){}});
+$$(".rt").forEach(b=>b.onclick=async()=>{try{await copyText(b.dataset.t);b.textContent="Copied"}catch(e){b.textContent="Copy unavailable"}setTimeout(()=>b.textContent="Copy reporting statement",1400)});
 </script>
 <script src="js/cases2.js"></script>
 <script src="js/cases.js"></script>
