@@ -1,17 +1,9 @@
 # Non-Parametric Statistics site
 
-1. Open this folder in VS Code (File > Open Folder).
-2. Install the "Live Server" extension, then right-click index.html > Open with Live Server.
-   (Or just double-click index.html. No build step or install needed.)
-3. Edit `index.html` for the site content, design, test entries and calculators.
+Static site, no build step. Open `index.html` (or use VS Code Live Server). Files: `index.html` plus `js/` (calculator engines `calc-extra*.js`; case studies `cases2.js`, `cases.js`).
 
-Notes: all example data are simulated. Fonts load from Google Fonts when online.
+Contents: 19 chapters, 19 calculators (α selector, Load example, Copy results, Reset), 19 case studies, test hub linking each test's chapter/calculator/case/worked example/template, 19 reporting templates, test wizard and library. All example data are simulated.
 
-## Publish with GitHub Pages
+Validation: engine outputs for the example datasets were compared with SciPy, statsmodels, lifelines, scikit-posthocs, pymannkendall and an independent numpy PERMANOVA. Every Python and R snippet in the case studies was executed (R 4.x with survival, vegan, coin, dunn.test) and its p-value or statistic compared with the on-page engine.
 
-This is a static HTML site; no build step or dependencies are required. The workflow in `.github/workflows/pages.yml` deploys the site when changes are pushed to `main`.
-
-1. Create a public GitHub repository and add these project files.
-2. In the repository, open **Settings → Pages** and set the source to **GitHub Actions**.
-3. Push to `main` (or run **Deploy static site to GitHub Pages** from the Actions tab).
-4. When the workflow completes, open the Pages URL shown in **Settings → Pages**.
+Deployment: see `.github/workflows/pages.yml` (GitHub Pages, push to `main`).
