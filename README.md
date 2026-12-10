@@ -6,4 +6,4 @@ Contents: 19 chapters, 19 calculators (α selector, Load example, Copy results, 
 
 Validation: engine outputs for the example datasets were compared with SciPy, statsmodels, lifelines, scikit-posthocs, pymannkendall and an independent numpy PERMANOVA. Every Python and R snippet in the case studies was executed (R 4.x with survival, vegan, coin, dunn.test) and its p-value or statistic compared with the on-page engine.
 
-Deployment: see `.github/workflows/pages.yml` (GitHub Pages, push to `main`).
+Deployment: see `.github/workflows/pages.yml` (GitHub Pages, push to `main`). Browser support: designed for current Chrome, Edge, Firefox and Safari on Android, iOS/iPadOS, Windows, macOS, Linux and ChromeOS. Internet Explorer and obsolete browsers are not supported. The site runs client-side; Google Fonts need internet access, and copy buttons include a manual-copy fallback.
